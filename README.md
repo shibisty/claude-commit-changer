@@ -17,6 +17,7 @@ first edited one stay untouched. GPG/SSH signatures on recreated commits are los
 cd C:\OSPanel6\home\commit-changer
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python -m playwright install chromium   # only needed for web screenshots
 ```
 
 git must be in PATH. Create a GitHub token (fine-grained with `Contents: Read and write` access
