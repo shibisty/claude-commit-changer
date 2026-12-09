@@ -463,6 +463,26 @@ def undo_rewrite(repo: str) -> dict:
     return {"restored": st["branch"], "head": st["old_head"], "plan_restored": True}
 
 
+@mcp.tool()
+def rebuild_from_source(repo: str, source: str, branch: str, messages: list[str],
+                        tag_texts_dir: str | None = None, tags_glob: str = "*",
+                        apply: bool = False) -> dict:
+    """
+    Пакетная пересборка для больших историй (десятки тысяч коммитов): ветка branch заново
+    строится из нетронутой ветки source с сообщениями из *.jsonl ({"sha": исходный SHA или
+    уникальный префикс, "message": ...}). Заголовки коммитов копируются побайтно, объекты пишутся
+    напрямую, результат сверяется с source (дерево, авторы, даты каждого коммита).
+    Теги на коммиты source переносятся; tag_texts_dir/<тег>.md заменяет текст аннотированного тега.
+    apply=False — только посчитать. Старые значения ссылок сохраняются в refs/backup/<время>/.
+    Пуш — отдельно (force), после подтверждения пользователя.
+    """
+    from rebuild import load_messages, load_tag_texts, rebuild
+    path = _resolve(repo)
+    msgs = load_messages([Path(m) for m in messages])
+    texts = load_tag_texts(Path(tag_texts_dir) if tag_texts_dir else None)
+    return rebuild(path, source, branch, msgs, texts, tags_glob, apply, log=lambda s: None)
+
+
 @mcp.prompt()
 def improve_commit_messages(repo: str, language: str = "русский",
                             style: str = "Conventional Commits") -> str:

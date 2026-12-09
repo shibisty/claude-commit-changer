@@ -66,6 +66,23 @@ Or use the built-in `improve_commit_messages` prompt.
 | `rewrite_history` | `dry_run=true` by default; creates `backup/<branch>-<timestamp>` |
 | `push_rewritten` | `--force-with-lease`; without `confirm=true` it only previews |
 | `undo_rewrite` | local rollback while not yet pushed |
+| `rebuild_from_source` | batch mode for huge histories: regenerate a branch from an untouched source branch with messages from `*.jsonl` keyed by original SHA; tags moved, tag texts replaceable |
+
+### Batch mode for huge histories
+
+`rebuild.py` (also usable without MCP) regenerates a branch from an untouched source branch, e.g.
+`original/default`, applying messages keyed by the **original** SHAs. Because the source never changes,
+messages can be written in parts over weeks and re-applied each time. Commit headers are copied byte for
+byte, objects are written directly (no process per commit: 84k commits in about 3 minutes), and every
+recreated commit is checked against the source (tree, author, committer, dates).
+
+```powershell
+python rebuild.py C:\path\to\repo --source original/default --branch default `
+    --messages notes\messages --tag-texts notes\builds --tags "build-*"           # dry run
+python rebuild.py ... --apply                                                      # write + update refs
+```
+
+Previous ref values are kept under `refs/backup/<time>/`, the old→new map in `.git/rebuild-map-<time>.json`.
 
 ## Things to keep in mind
 
